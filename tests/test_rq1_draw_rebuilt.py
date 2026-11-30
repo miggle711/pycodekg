@@ -41,7 +41,7 @@ def sample_row(sid, stratum, rel, s, t):
             "target_file": f"django/{t.lower()}.py", "target_line": "1", "commit": COMMIT}
 
 
-def setup(tmp, sample_rows):
+def make_kg_dir(tmp, sample_rows):
     kg_dir = tmp / "kg"
     kg_dir.mkdir()
     (kg_dir / f"kg_django_django_{COMMIT[:8]}.json").write_text(json.dumps(KG))
@@ -58,7 +58,7 @@ OLD = [sample_row("RQ1-001", "resolved_confident", "calls", "A", "Y"),
 
 
 def run(tmp, *extra, rows=OLD):
-    return dr.main(setup(tmp, rows) + ["--seed", "7", "--first-id", "111", "--out", str(tmp / "o.csv"), *extra])
+    return dr.main(make_kg_dir(tmp, rows) + ["--seed", "7", "--first-id", "111", "--out", str(tmp / "o.csv"), *extra])
 
 
 def test_census_takes_every_edge_of_the_stratum(tmp_path):
@@ -117,7 +117,7 @@ def test_equal_chance_can_reach_a_cell_the_allocation_rounds_to_zero(tmp_path):
     for seed in range(40):
         d = tmp_path / str(seed)
         d.mkdir()
-        rows = dr.main(setup(d, OLD) + ["--seed", str(seed), "--first-id", "111", "--out", str(d / "o.csv"),
+        rows = dr.main(make_kg_dir(d, OLD) + ["--seed", str(seed), "--first-id", "111", "--out", str(d / "o.csv"),
                                         "--draw", "test_resolved_ambiguous=1", "--equal-chance"])
         assert len(rows) == 1 and ("T0", "X") != (rows[0]["source_name"], rows[0]["target_name"])
         seen.add(rows[0]["relation"])
